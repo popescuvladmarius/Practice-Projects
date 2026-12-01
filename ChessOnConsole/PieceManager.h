@@ -2,11 +2,10 @@
 #include <vector>
 #include <array>
 #include "Team.h"
-#include "PieceManager.h"
 #include "RuleManager.h"
 #include "Gamestate.h"
 
-class Pos;
+struct Pos;
 class Piece;
 class RuleManager;
 class Gamestate;
@@ -74,5 +73,6 @@ public:
 	void triggerGlobalScan();                        //fires the checkScanner() function for all the pieces in both teams
 	void triggerTeamScan(Turn turn);                //fires the checkScanner() function only for the pieces in the team specified by the flag argument
 	King* getOtherKing(King* selectedKing);         //gets a pointer to the other king by suppplying the selected king
+	King* getCheckedKing() const;
 	Piece* getSelectedPiece();                     //to be deprecated
 };

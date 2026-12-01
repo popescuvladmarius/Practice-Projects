@@ -82,6 +82,7 @@ As ideas come, they will be written here.<br>
 ## Improvements
 
 Reduce to a bare minimum the number of dynamic casts;<br> 
+Move the definitions of all inline functions inside the header files.<br>
 If a broader role cannot be defined for the RuleManager class, it will be refactored inside Gamestate if further functionality cannot be added to it, as the class is currently very specifc and fits better as a component rather than a standalone actor;<br>
 Experiment with a dispatch communication class as a form of bilateral communication between certain classes that cannot talk directly like a piece and RuleManager.<br>
 

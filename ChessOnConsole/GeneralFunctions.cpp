@@ -329,7 +329,7 @@ std::vector<Pos> getRowBaseMoveIterations(Pos pos, const std::array<std::array<P
 	std::vector<Pos> moves;
 	if (pos.y > 0) {
 		pos.y -= 1;
-		while (pos.y >= 0) {
+		while (pos.y >= 0) {                                  //to be discarded
 			if (!array[pos.x][pos.y]) {
 				moves.push_back(pos);
 			}
@@ -343,7 +343,49 @@ std::vector<Pos> getRowBaseMoveIterations(Pos pos, const std::array<std::array<P
 			--pos.y;
 		}
 	}
-}                        //to be discarded
+}                        
+bool isBetweenOnRow(Pos initial, Pos end, Pos piecePos) {
+	if (initial.y < end.y) {
+		if (piecePos.y >= initial.y && piecePos.y <= end.y) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+	if (initial.y > end.y) {
+		if (piecePos.y >= end.y && piecePos.y <= initial.y) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+}
+bool isBetweenOnCol(Pos initial, Pos end, Pos piecePos) {
+	if (initial.x < end.x) {
+		if (piecePos.x >= initial.x && piecePos.x <= end.x) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+	if (initial.x > end.x) {
+		if (piecePos.x <= initial.x && piecePos.x >= end.x) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+}
+bool isBetweenOnLeftDiag(Pos initial, Pos end, Pos piecePos) {
+
+}
+bool isBetweenOnRightDiag(Pos intial, Pos end, Pos piecePos) {
+
+}
 void invalidPieceMessage() {
 	std::cout << "Invalid Piece" << '\n' << "Select again" << '\n';
 }

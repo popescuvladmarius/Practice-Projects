@@ -16,5 +16,9 @@ bool checkScanRow(Pos pos, Pos kingPos, const std::array<std::array<Piece*, 8>, 
 bool checkScanCol(Pos pos, Pos kingPos, const std::array<std::array<Piece*, 8>, 8>& array, Flag flag);          //idem on column
 bool checkScanLeftDiag(Pos pos, Pos kingPos, const std::array<std::array<Piece*, 8>, 8>& array, Flag flag);            //idem on left diagonale
 bool checkScanRightDiag(Pos pos, Pos kingPos, const std::array<std::array<Piece*, 8>, 8>& array, Flag flag);          //idem on right diagonale
+bool isBetweenOnRow(Pos initial, Pos end, Pos piecePos);
+bool isBetweenOnCol(Pos initial, Pos end, Pos piecePos);
+bool isBetweenOnLeftDiag(Pos initial, Pos end, Pos piecePos);
+bool isBetweenOnRightDiag(Pos initial, Pos end, Pos piecePos);
 void invalidPieceMessage();          //prints invalid message
 void invalidMoveMessage();         //prints invalid message

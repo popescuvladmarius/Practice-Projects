@@ -61,6 +61,15 @@ enum class ActionType {            //it represents the type of action a piece ha
 	point                          //point for pieces that act on a point, like the pawn, knight and king
 };                                 //it is used to differentiate between action types of pieces in order to properly evaluate the checkmate conditions
 
+enum class PieceType {
+	pawn,
+	knight,
+	rook,
+	bishop,
+	queen,
+	king
+};
+
 struct Move {
 	Pos move;
 	Pos oldPos;

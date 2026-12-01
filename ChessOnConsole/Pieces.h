@@ -7,14 +7,15 @@
 class PieceManager;
 
 class Piece {
-protected:
+protected:            
 	Pos pos{};                 //the current position of the piece
 	Pos endPos{};              //the position that the input assigns to the piece, which represents the target move. It is checked against the piece's move rules and if validated by isValid() it is assigned to pos through move(), updating the piece's position
-	Pos oldPos;                //oldPos must be initialized with pos in piecemanager just like pos in the initializer functions
+	Pos oldPos{};                //must be initialized in piecemanager just like pos in the initializer functions
 	Pos virtualPos{};            //will be deprecated? A position that is used in checkmate evaluation instead of pos. 
 	Pos cachedPos{};               //will be deprecated? Caches the current pos, used in checkmate evaluation
 	Flag flag{};                   //each piece stores the flag of its team
-	ActionType actionType;              //ActionType::point if king, knight or pawn. ActionType::diffusal if rook, bishop or queen. Used for checkmate evaluation
+	PieceType type{};                //must be initialized in PieceManager
+	ActionType actionType{};              //ActionType::point if king, knight or pawn. ActionType::diffusal if rook, bishop or queen. Used for checkmate evaluation
 	bool capture{ false };           //indicates the piece has performed a capture
 	bool moved{ false };             //becomes true at first move
 	bool locked{ false };            //becomes true if the piece is between a diffusal range piece and the king, locking it in place in order to defend the king
@@ -38,9 +39,13 @@ public:
 	void resetCapture();              //resets the capture boolean to false
 	void hasMovedOnce();              //sets the moved boolean to true 
 	ActionType getActionType() const;
+	ActionType setActionType(ActionType action);
+	PieceType getPieceType() const;
+	PieceType setPieceType(PieceType pieceType);
 	void lock();              //locked = true, still to implement
 	void unlock();            //locked = false, still to implement
 	virtual std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) = 0;              //under work. Fires all base moves for the piece, gathers only the valid ones in a vector that is fed to GameManager class to evaluate the checkmate condition. Takes the position of the checking piece as argument to fire only the moves that are relevant and optimize away all other moves 
+	virtual bool canSolveCheck(Piece* checkingPiece) = 0;
 	virtual bool isValid() = 0;                          //validates a move selection, it verifies if the move rule for the selected piece is respected and checks for collisions
 	virtual bool checkScanner() = 0;                     //each piece scans for the king and signals a check if in range or locks the piece in between if the case
 	virtual ~Piece() = default;
@@ -55,6 +60,7 @@ public:
 	inline Pos captureLeft();
 	void promotion();                 //still to implement
 	std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) override;
+	bool canSolveCheck(Piece* checkingPiece) override;
 	bool isValid() override;
 	bool checkScanner() override;
 };
@@ -71,6 +77,7 @@ public:
 	inline Pos getLeftUpJump();
 	inline Pos getLeftDownJump();
 	std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) override;
+	bool canSolveCheck(Piece* checkingPiece) override;
 	bool isValid() override;
 	bool checkScanner() override;
 };
@@ -79,6 +86,7 @@ class Rook : public Piece {
 public:
 	Rook(const PieceManager& ref);
 	std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) override;
+	bool canSolveCheck(Piece* checkingPiece) override;
 	bool isValid() override;
 	bool checkScanner() override;
 };
@@ -87,6 +95,7 @@ class Bishop : public Piece {
 public:
 	Bishop(const PieceManager& ref);
 	std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) override;
+	bool canSolveCheck(Piece* checkingPiece) override;
 	bool isValid() override;
 	bool checkScanner() override;
 };
@@ -115,6 +124,7 @@ public:
 	void resetCheck();             //sets check boolean to false
 	bool getCheckState() const;          //gets check boolean
 	std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) override;
+	bool canSolveCheck(Piece* checkingPiece) override;
 	bool isValid() override;
 	bool checkScanner() override;
 };
@@ -123,6 +133,7 @@ class Queen : public Piece {
 public:
 	Queen(const PieceManager& ref);
 	std::vector<Pos> getBaseMovesIteration(Pos checkingPiecePos) override;
+	bool canSolveCheck(Piece* checkingPiece) override;
 	bool isValid() override;
 	bool checkScanner() override;
 };

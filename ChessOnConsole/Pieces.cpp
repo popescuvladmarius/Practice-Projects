@@ -56,6 +56,15 @@ void Piece::hasMovedOnce() { moved = true; }
 ActionType Piece::getActionType() const {
 	return actionType;
 }
+ActionType Piece::setActionType(ActionType action)  {
+	actionType = action;
+}
+PieceType Piece::getPieceType() const {
+	return type;
+}
+PieceType Piece::setPieceType(PieceType pieceType) {
+	type = pieceType;
+}
 void Piece::undoMove() {
 	pos = oldPos;
 	resetCapture();
@@ -101,6 +110,9 @@ std::vector<Pos> Pawn::getBaseMovesIteration(Pos checkingPiecePos) {
 	if (piece_ref.getMasterArray()[captureRight().x][captureRight().y] && piece_ref.getMasterArray()[captureRight().x][captureRight().y]->getFlag() != flag) {
 		basicMoves.push_back(captureRight());
 	}
+}
+bool Pawn::canSolveCheck(Piece* checkingPiece) {
+
 }
 bool Pawn::isValid() {
 	if (forward() == endPos) {
@@ -282,6 +294,9 @@ std::vector<Pos> Knight::getBaseMovesIteration(Pos checkingPiecePos) {
 	}
 	return basicMoves;
 }
+bool Knight::canSolveCheck(Piece* checkingPiece) {
+
+}
 bool Knight::isValid() {
 	if (endPos == getUpRightJump()) {
 		if (piece_ref.getMasterArray()[endPos.x][endPos.y]) {
@@ -458,10 +473,57 @@ bool Knight::checkScanner() {
 
 Rook::Rook(const PieceManager& ref) : Piece(ref, ActionType::diffusal) {}
 std::vector<Pos> Rook::getBaseMovesIteration(Pos checkingPiecePos) {
-	if (isOnRow(pos, checkingPiecePos)) {
-		if (isMoveValidOnRow(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
-
+	std::vector<Pos> solvingMove{};
+	if (isOnRow(pos, checkingPiecePos) && isMoveValidOnRow(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	if (isOnCol(pos, checkingPiecePos) && isMoveValidOnCol(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	return solvingMove;
+}
+bool Rook::canSolveCheck(Piece* checkingPiece) {
+	switch (checkingPiece->getActionType()) {
+	case ActionType::point:
+		if (isOnRow(pos, checkingPiece->getPos()) && isMoveValidOnRow(pos, checkingPiece->getPos(), piece_ref.getMasterArray(), this)) {
+			return true;
 		}
+		if (isOnCol(pos, checkingPiece->getPos()) && isMoveValidOnCol(pos, checkingPiece->getPos(), piece_ref.getMasterArray(), this)) {
+			return true;
+		}
+		return false;
+		break;
+	case ActionType::diffusal:
+		if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+			if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+				Pos intersectingPosition{};
+				intersectingPosition.x = checkingPiece->getPos().x;
+				intersectingPosition.y = pos.y;
+				if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+					return true;
+				}
+				else {
+					return false;
+				}
+			}
+		}
+		if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+			if (isBetweenOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+				Pos intersectingPosition{};
+				intersectingPosition.x = pos.x;
+				intersectingPosition.y = checkingPiece->getPos().y;
+				if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+					return true;
+				}
+				else {
+					return false;
+				}
+			}
+		}
+
+		break;
 	}
 }
 bool Rook::isValid() {
@@ -511,6 +573,21 @@ bool Rook::checkScanner() {
 }
 
 Bishop::Bishop(const PieceManager& ref) : Piece(ref, ActionType::diffusal) {}
+std::vector<Pos> Bishop::getBaseMovesIteration(Pos checkingPiecePos) {
+	std::vector<Pos> solvingMove{};
+	if (isOnLeftDiag(pos, checkingPiecePos) && isMoveValidOnLeftDiag(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	if (isOnRightDiag(pos, checkingPiecePos) && isMoveValidOnRightDiag(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	return solvingMove;
+}
+bool Bishop::canSolveCheck(Piece* checkingPiece) {
+
+}
 bool Bishop::isValid() {
 	if (isOnLeftDiag(pos, endPos)) {
 		if (isMoveValidOnLeftDiag(pos, endPos, piece_ref.getMasterArray(), this)) {
@@ -694,6 +771,9 @@ std::vector<Pos> King::getBaseMovesIteration(Pos checkingPiecePos) {
 		basicMoves.push_back(down_left());
 	}
 	return basicMoves;
+}
+bool King::canSolveCheck(Piece* checkingPiece) {
+
 }
 bool King::isValid() {
 	if (endPos == forward()) {
@@ -888,6 +968,29 @@ bool King::checkScanner() {
 }
 
 Queen::Queen(const PieceManager& ref) : Piece(ref, ActionType::diffusal) {}
+std::vector<Pos> Queen::getBaseMovesIteration(Pos checkingPiecePos) {
+	std::vector<Pos> solvingMove{};
+	if (isOnRow(pos, checkingPiecePos) && isMoveValidOnRow(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	if (isOnCol(pos, checkingPiecePos) && isMoveValidOnCol(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	if (isOnLeftDiag(pos, checkingPiecePos) && isMoveValidOnLeftDiag(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	if (isOnRightDiag(pos, checkingPiecePos) && isMoveValidOnRightDiag(pos, checkingPiecePos, piece_ref.getMasterArray(), this)) {
+		solvingMove.push_back(checkingPiecePos);
+		return solvingMove;
+	}
+	return solvingMove;
+}
+bool Queen::canSolveCheck(Piece* checkingPiece) {
+
+}
 bool Queen::isValid() {
 	if (isOnRow(pos, endPos)) {
 		if (isMoveValidOnRow(pos, endPos, piece_ref.getMasterArray(), this)) {

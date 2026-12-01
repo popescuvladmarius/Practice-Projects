@@ -226,6 +226,24 @@ PieceManager::PieceManager(RuleManager& ref, Gamestate& state) :
 			break;
 		}
 	}
+	King* PieceManager::getCheckedKing() const {
+		switch (state_ref.getTurn()) {
+		case Turn::white:
+			auto checkedKingWhite{ dynamic_cast<King*>(getMasterArray()[view_whiteKing().getPos().x][view_whiteKing().getPos().y]) };
+			if (checkedKingWhite->getCheckState())
+				return checkedKingWhite;
+			else
+				return nullptr;
+			break;
+		case Turn::black:
+			auto checkedKingBlack{ dynamic_cast<King*>(getMasterArray()[view_blackKing().getPos().x][view_blackKing().getPos().y]) };
+			if (checkedKingBlack->getCheckState())
+				return checkedKingBlack;
+			else
+				return nullptr;
+			break;
+		}
+	}
 	Piece* PieceManager::getSelectedPiece() {
 		return state_ref.getSelectedPiece();
 	}
