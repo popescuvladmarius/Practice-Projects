@@ -12,6 +12,12 @@ struct Pos {
 	bool operator==(const Pos&) const = default;
 };
 
+enum class OnAxis {
+	OnX,
+	OnY,
+	OnBoth
+};
+
 enum class Flag {             //each piece has a flag enum indicating its team
 	white,
 	black

@@ -3,6 +3,7 @@
 //these functions are used for the rook, bishop and queen because are reusable and better implemented as normal functions rather than member functions
 struct Pos;
 enum class Flag;
+enum class OnAxis;
 class Piece;
 bool isOnLeftDiag(Pos pos, Pos inputPos);                   //checks if a piece is on the left diagonale of the selected piece, pos param expects the selected piece and inputPos the piece to check against
 bool isOnRightDiag(Pos pos, Pos inputPos);            //same thing but on right diagonale
@@ -18,7 +19,7 @@ bool checkScanLeftDiag(Pos pos, Pos kingPos, const std::array<std::array<Piece*,
 bool checkScanRightDiag(Pos pos, Pos kingPos, const std::array<std::array<Piece*, 8>, 8>& array, Flag flag);          //idem on right diagonale
 bool isBetweenOnRow(Pos initial, Pos end, Pos piecePos);
 bool isBetweenOnCol(Pos initial, Pos end, Pos piecePos);
-bool isBetweenOnLeftDiag(Pos initial, Pos end, Pos piecePos);
-bool isBetweenOnRightDiag(Pos initial, Pos end, Pos piecePos);
+bool isBetweenOnLeftDiag(Pos initial, Pos end, Pos piecePos, OnAxis& axis);
+bool isBetweenOnRightDiag(Pos initial, Pos end, Pos piecePos, OnAxis& axis);
 void invalidPieceMessage();          //prints invalid message
 void invalidMoveMessage();         //prints invalid message

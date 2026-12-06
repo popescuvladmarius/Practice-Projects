@@ -96,6 +96,8 @@ inline Pos Pawn::captureLeft() {
 void Pawn::promotion() {
 
 }
+
+//to be deprecated in favor of canSolveCheck()
 std::vector<Pos> Pawn::getBaseMovesIteration(Pos checkingPiecePos) {
 	std::vector<Pos> basicMoves;
 	if (!piece_ref.getMasterArray()[forward().x][forward().y]) {
@@ -112,7 +114,54 @@ std::vector<Pos> Pawn::getBaseMovesIteration(Pos checkingPiecePos) {
 	}
 }
 bool Pawn::canSolveCheck(Piece* checkingPiece) {
+	switch (checkingPiece->getActionType()) {
+	case ActionType::point:
+		if (checkingPiece->getPos().x == (pos.x + dir()) && std::abs((checkingPiece->getPos().y - pos.y)) == 1) {
+			return true;
+		}
+		else {
+			return false;
+		}
+		break;
+	case ActionType::diffusal:
+		switch (checkingPiece->getPieceType()) {
+		case PieceType::rook:
+			if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+					if (!moved) {
+						if (checkingPiece->getPos().x == (pos.x + 2 * dir()) || checkingPiece->getPos().x == (pos.x + dir())) {
+							return true;
+						}
+						else {
+							return false;
+						}
+					}
+					else {
+						if (checkingPiece->getPos().x == (pos.x + dir())) {                //elaborate more on the checks here...
+							return true;
+						}
+						else {
+							return false;
+						}
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {         //if the rook checks the king on column, there is now way the pawn can block it. This needs to be performed by an external class, perhaps RuleManager, that must avoid firing this function for each piece if the rook or queen checks the king on column
+				return false;
+			}
+			break;
+		case PieceType::bishop:
 
+			break;
+		case PieceType::queen:
+
+			break;
+		}
+		break;
+	}
 }
 bool Pawn::isValid() {
 	if (forward() == endPos) {
@@ -487,42 +536,305 @@ std::vector<Pos> Rook::getBaseMovesIteration(Pos checkingPiecePos) {
 bool Rook::canSolveCheck(Piece* checkingPiece) {
 	switch (checkingPiece->getActionType()) {
 	case ActionType::point:
-		if (isOnRow(pos, checkingPiece->getPos()) && isMoveValidOnRow(pos, checkingPiece->getPos(), piece_ref.getMasterArray(), this)) {
-			return true;
+		if (isOnRow(pos, checkingPiece->getPos())) {
+			if (isMoveValidOnRow(pos, checkingPiece->getPos(), piece_ref.getMasterArray(), this)) {
+				return true;
+			}
+			else {
+				return false;
+			}
 		}
-		if (isOnCol(pos, checkingPiece->getPos()) && isMoveValidOnCol(pos, checkingPiece->getPos(), piece_ref.getMasterArray(), this)) {
-			return true;
+		if (isOnCol(pos, checkingPiece->getPos())) {
+			if (isMoveValidOnCol(pos, checkingPiece->getPos(), piece_ref.getMasterArray(), this)) {
+				return true;
+			}
+			else {
+				return false;
+			}
 		}
 		return false;
 		break;
 	case ActionType::diffusal:
-		if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
-			if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
-				Pos intersectingPosition{};
-				intersectingPosition.x = checkingPiece->getPos().x;
-				intersectingPosition.y = pos.y;
-				if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
-					return true;
+		switch (checkingPiece->getPieceType()) {
+		case PieceType::rook:
+			if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+					Pos intersectingPosition{};
+					intersectingPosition.x = checkingPiece->getPos().x;
+					intersectingPosition.y = pos.y;
+					if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+						return true;
+					}
+					else {
+						return false;
+					}
 				}
 				else {
 					return false;
 				}
 			}
-		}
-		if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
-			if (isBetweenOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
-				Pos intersectingPosition{};
-				intersectingPosition.x = pos.x;
-				intersectingPosition.y = checkingPiece->getPos().y;
-				if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
-					return true;
+			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (isBetweenOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+					Pos intersectingPosition{};
+					intersectingPosition.x = pos.x;
+					intersectingPosition.y = checkingPiece->getPos().y;
+					if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+						return true;
+					}
+					else {
+						return false;
+					}
 				}
 				else {
 					return false;
 				}
 			}
+			break;
+		case PieceType::bishop:
+			if (isOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis{};
+				if (isBetweenOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+					{
+						Pos intersectingPositionA{};
+						Pos intersectingPositionB{};
+						intersectingPositionA.x = pos.x;
+						intersectingPositionA.y = pos.x + (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						intersectingPositionB.x = pos.y - (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						intersectingPositionB.y = pos.y;
+						if (isMoveValidOnRow(pos, intersectingPositionA, piece_ref.getMasterArray(), this) || isMoveValidOnCol(pos, intersectingPositionB, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+							break;
+					}
+					case OnAxis::OnX:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = pos.x;
+						intersectingPosition.y = pos.x + (checkingPiece->getPos().y - checkingPiece->getPos().x);           
+						if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnY:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = pos.y - (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						intersectingPosition.y = pos.y;
+						if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			if (isOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis;
+				if (isBetweenOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+					{
+						Pos intersectingPositionA{};
+						Pos intersectingPositionB{};
+						intersectingPositionA.x = pos.x;
+						intersectingPositionA.y = (checkingPiece->getPos().x - pos.x) + checkingPiece->getPos().y;
+						intersectingPositionB.x = (checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x;
+						intersectingPositionB.y = pos.y;
+						if (isMoveValidOnRow(pos, intersectingPositionA, piece_ref.getMasterArray(), this) || isMoveValidOnCol(pos, intersectingPositionB, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnX:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = pos.x;
+						intersectingPosition.y = (checkingPiece->getPos().x - pos.x) + checkingPiece->getPos().y;
+						if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnY:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = (checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x;
+						intersectingPosition.y = pos.y;
+						if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			break;
+		case PieceType::queen:
+			if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+					Pos intersectingPosition{};
+					intersectingPosition.x = checkingPiece->getPos().x;
+					intersectingPosition.y = pos.y;
+					if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+						return true;
+					}
+					else {
+						return false;
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (isBetweenOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+					Pos intersectingPosition{};
+					intersectingPosition.x = pos.x;
+					intersectingPosition.y = checkingPiece->getPos().y;
+					if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+						return true;
+					}
+					else {
+						return false;
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			if (isOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis{};
+				if (isBetweenOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+					{
+						Pos intersectingPositionA{};
+						Pos intersectingPositionB{};
+						intersectingPositionA.x = pos.x;
+						intersectingPositionA.y = pos.x + (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						intersectingPositionB.x = pos.y - (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						intersectingPositionB.y = pos.y;
+						if (isMoveValidOnRow(pos, intersectingPositionA, piece_ref.getMasterArray(), this) || isMoveValidOnCol(pos, intersectingPositionB, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnX:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = pos.x;
+						intersectingPosition.y = pos.x + (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnY:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = pos.y - (checkingPiece->getPos().y - checkingPiece->getPos().x);
+						intersectingPosition.y = pos.y;
+						if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			if (isOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis;
+				if (isBetweenOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+					{
+						Pos intersectingPositionA{};
+						Pos intersectingPositionB{};
+						intersectingPositionA.x = pos.x;
+						intersectingPositionA.y = (checkingPiece->getPos().x - pos.x) + checkingPiece->getPos().y;
+						intersectingPositionB.x = (checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x;
+						intersectingPositionB.y = pos.y;
+						if (isMoveValidOnRow(pos, intersectingPositionA, piece_ref.getMasterArray(), this) || isMoveValidOnCol(pos, intersectingPositionB, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnX:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = pos.x;
+						intersectingPosition.y = (checkingPiece->getPos().x - pos.x) + checkingPiece->getPos().y;
+						if (isMoveValidOnRow(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					case OnAxis::OnY:
+					{
+						Pos intersectingPosition{};
+						intersectingPosition.x = (checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x;
+						intersectingPosition.y = pos.y;
+						if (isMoveValidOnCol(pos, intersectingPosition, piece_ref.getMasterArray(), this)) {
+							return true;
+						}
+						else {
+							return false;
+						}
+						break;
+					}
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			break;
 		}
-
 		break;
 	}
 }

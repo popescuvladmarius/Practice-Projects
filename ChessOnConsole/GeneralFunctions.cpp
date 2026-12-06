@@ -10,7 +10,7 @@ bool isOnLeftDiag(Pos pos, Pos inputPos) {
 	}
 }
 bool isOnRightDiag(Pos pos, Pos inputPos) {
-	if (((std::abs(pos.y - pos.x) - std::abs(inputPos.y - inputPos.x)) % 2 == 0) && (pos != inputPos)) {
+	if (((std::abs(pos.y - pos.x) - std::abs(inputPos.y - inputPos.x)) % 2 == 0) && (pos != inputPos)) {                //FIX
 		return true;
 	}
 	else {
@@ -380,11 +380,69 @@ bool isBetweenOnCol(Pos initial, Pos end, Pos piecePos) {
 		}
 	}
 }
-bool isBetweenOnLeftDiag(Pos initial, Pos end, Pos piecePos) {
-
+bool isBetweenOnLeftDiag(Pos initial, Pos end, Pos piecePos, OnAxis& axis) {
+	if (initial.x < end.x) {
+		if ((piecePos.x >= initial.x && piecePos.x <= end.x) && (piecePos.y >= initial.y && piecePos.y <= end.y)) {
+			axis = OnAxis::OnBoth;
+			return true;
+		}
+		if (piecePos.x >= initial.x && piecePos.x <= end.x) {
+			axis = OnAxis::OnX;
+			return true;
+		}
+		if (piecePos.y >= initial.y && piecePos.y <= end.y) {
+			axis = OnAxis::OnY;
+			return true;
+		}
+		return false;
+	}
+	if (initial.x > end.x) {
+		if ((piecePos.x <= initial.x && piecePos.x >= end.x) && (piecePos.y <= initial.y && piecePos.y >= end.y)) {
+			axis = OnAxis::OnBoth;
+			return true;
+		}
+		if (piecePos.x <= initial.x && piecePos.x >= end.x) {
+			axis = OnAxis::OnX;
+			return true;
+		}
+		if (piecePos.y <= initial.y && piecePos.y >= end.y) {
+			axis = OnAxis::OnY;
+			return true;
+		}
+		return false;
+	}
 }
-bool isBetweenOnRightDiag(Pos intial, Pos end, Pos piecePos) {
-
+bool isBetweenOnRightDiag(Pos initial, Pos end, Pos piecePos, OnAxis& axis) {
+	if (initial.x < end.x) {
+		if ((piecePos.x >= initial.x && piecePos.x <= end.x) && (piecePos.y <= initial.y && piecePos.y >= piecePos.y)) {
+			axis = OnAxis::OnBoth;
+			return true;
+		}
+		if (piecePos.x >= initial.x && piecePos.x <= end.x) {
+			axis = OnAxis::OnX;
+			return true;
+		}
+		if (piecePos.y <= initial.y && piecePos.y >= piecePos.y) {
+			axis = OnAxis::OnY;
+			return true;
+		}
+		return false;
+	}
+	if (initial.x > end.x) {
+		if ((piecePos.x <= initial.x && piecePos.x >= end.x) && (piecePos.y >= initial.y && piecePos.y <= end.y)) {
+			axis = OnAxis::OnBoth;
+			return true;
+		}
+		if (piecePos.x <= initial.x && piecePos.x >= end.x) {
+			axis = OnAxis::OnX;
+			return true;
+		}
+		if (piecePos.y >= initial.y && piecePos.y <= end.y) {
+			axis = OnAxis::OnY;
+			return true;
+		}
+		return false;
+	}
 }
 void invalidPieceMessage() {
 	std::cout << "Invalid Piece" << '\n' << "Select again" << '\n';
