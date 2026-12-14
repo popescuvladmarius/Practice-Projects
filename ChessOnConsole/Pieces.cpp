@@ -129,15 +129,26 @@ bool Pawn::canSolveCheck(Piece* checkingPiece) {
 			if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
 				if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
 					if (!moved) {
-						if (checkingPiece->getPos().x == (pos.x + 2 * dir()) || checkingPiece->getPos().x == (pos.x + dir())) {
-							return true;
+						if (checkingPiece->getPos().x == (pos.x + dir())) {
+							if (!piece_ref.getMasterArray()[forward().x][forward().y]) {
+								return true;
+							}
+							else {
+								return false;
+							}
 						}
-						else {
-							return false;
+						if (checkingPiece->getPos().x == (pos.x + 2 * dir())) {
+							if (!piece_ref.getMasterArray()[forward().x][forward().y] && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+							else {
+								return false;
+							}
 						}
+						return false;
 					}
 					else {
-						if (checkingPiece->getPos().x == (pos.x + dir())) {                //elaborate more on the checks here...
+						if (checkingPiece->getPos().x == (pos.x + dir()) && !piece_ref.getMasterArray()[forward().x][forward().y]) {
 							return true;
 						}
 						else {
@@ -149,15 +160,254 @@ bool Pawn::canSolveCheck(Piece* checkingPiece) {
 					return false;
 				}
 			}
-			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {         //if the rook checks the king on column, there is now way the pawn can block it. This needs to be performed by an external class, perhaps RuleManager, that must avoid firing this function for each piece if the rook or queen checks the king on column
+			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {       
+				if (checkingPiece->getPos().x == (pos.x + dir()) && std::abs((checkingPiece->getPos().y - pos.y)) == 1) {
+					return true;
+				}
 				return false;
 			}
 			break;
 		case PieceType::bishop:
-
+			if (isOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis;
+				if (isBetweenOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+						if ((forward().y - forward().x) == (checkingPiece->getPos().y - checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forward().x][forward().y]) {
+							return true;
+						}
+						if (!moved) {
+							if ((forwardDouble().y - forwardDouble().x) == (checkingPiece->getPos().y - checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						return false;
+						break;
+					case OnAxis::OnX:
+						if (flag == Flag::white && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						return false;
+						break;
+					case OnAxis::OnY:
+						if (flag == Flag::white && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (!moved) {
+							if ((forwardDouble().y - forwardDouble().x) == (checkingPiece->getPos().y - checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						return false;
+						break;
+					}
+				}
+				else {
+					if (flag == Flag::white && captureLeft() == checkingPiece->getPos()) {
+						return true;
+					}
+					if (flag == Flag::black && captureRight() == checkingPiece->getPos()) {
+						return true;
+					}
+					return false;
+				}
+			}
+			if (isOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis;
+				if (isBetweenOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+						if (forward().x == ((checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forward().x][forward().y]) {
+							return true;
+						}
+						if (!moved) {
+							if (forwardDouble().x == ((checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]){
+								return true;
+							}
+						}
+						break;
+					case OnAxis::OnX:
+						if (flag == Flag::white && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						return false;
+						break;
+					case OnAxis::OnY:
+						if (flag == Flag::white && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (!moved) {
+							if (forwardDouble().x == ((checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						return false;
+						break;
+					}
+				}
+				else {
+					if (flag == Flag::white && captureRight() == checkingPiece->getPos()) {
+						return true;
+					}
+					if (flag == Flag::black && captureLeft() == checkingPiece->getPos()) {
+						return true;
+					}
+					return false;
+				}
+			}
 			break;
 		case PieceType::queen:
-
+			if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos)) {
+					if (!moved) {
+						if (checkingPiece->getPos().x == (pos.x + dir())) {
+							if (!piece_ref.getMasterArray()[forward().x][forward().y]) {
+								return true;
+							}
+							else {
+								return false;
+							}
+						}
+						if (checkingPiece->getPos().x == (pos.x + 2 * dir())) {
+							if (!piece_ref.getMasterArray()[forward().x][forward().y] && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+							else {
+								return false;
+							}
+						}
+						return false;
+					}
+					else {
+						if (checkingPiece->getPos().x == (pos.x + dir()) && !piece_ref.getMasterArray()[forward().x][forward().y]) {
+							return true;
+						}
+						else {
+							return false;
+						}
+					}
+				}
+				else {
+					return false;
+				}
+			}
+			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (checkingPiece->getPos().x == (pos.x + dir()) && std::abs((checkingPiece->getPos().y - pos.y)) == 1) {
+					return true;
+				}
+				return false;
+			}
+			if (isOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis;
+				if (isBetweenOnLeftDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+						if ((forward().y - forward().x) == (checkingPiece->getPos().y - checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forward().x][forward().y]) {
+							return true;
+						}
+						if (!moved) {
+							if ((forwardDouble().y - forwardDouble().x) == (checkingPiece->getPos().y - checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						return false;
+						break;
+					case OnAxis::OnX:
+						if (flag == Flag::white && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						return false;
+						break;
+					case OnAxis::OnY:
+						if (flag == Flag::white && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (!moved) {
+							if ((forwardDouble().y - forwardDouble().x) == (checkingPiece->getPos().y - checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						return false;
+						break;
+					}
+				}
+				else {
+					if (flag == Flag::white && captureLeft() == checkingPiece->getPos()) {
+						return true;
+					}
+					if (flag == Flag::black && captureRight() == checkingPiece->getPos()) {
+						return true;
+					}
+					return false;
+				}
+			}
+			if (isOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				OnAxis axis;
+				if (isBetweenOnRightDiag(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), pos, axis)) {
+					switch (axis) {
+					case OnAxis::OnBoth:
+						if (forward().x == ((checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forward().x][forward().y]) {
+							return true;
+						}
+						if (!moved) {
+							if (forwardDouble().x == ((checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						break;
+					case OnAxis::OnX:
+						if (flag == Flag::white && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						return false;
+						break;
+					case OnAxis::OnY:
+						if (flag == Flag::white && captureLeft() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (flag == Flag::black && captureRight() == checkingPiece->getPos()) {
+							return true;
+						}
+						if (!moved) {
+							if (forwardDouble().x == ((checkingPiece->getPos().y - pos.y) + checkingPiece->getPos().x) && !piece_ref.getMasterArray()[forwardDouble().x][forwardDouble().y]) {
+								return true;
+							}
+						}
+						return false;
+						break;
+					}
+				}
+				else {
+					if (flag == Flag::white && captureRight() == checkingPiece->getPos()) {
+						return true;
+					}
+					if (flag == Flag::black && captureLeft() == checkingPiece->getPos()) {
+						return true;
+					}
+					return false;
+				}
+			}
 			break;
 		}
 		break;
@@ -344,7 +594,98 @@ std::vector<Pos> Knight::getBaseMovesIteration(Pos checkingPiecePos) {
 	return basicMoves;
 }
 bool Knight::canSolveCheck(Piece* checkingPiece) {
+	switch (checkingPiece->getActionType()) {
+	case ActionType::point:
+		if ((std::abs(checkingPiece->getPos().x - pos.x) == 2 && std::abs(checkingPiece->getPos().y - pos.y) == 1) || (std::abs(checkingPiece->getPos().x - pos.x) == 1 && std::abs(checkingPiece->getPos().y - pos.y) == 2)) {
+			return true;
+		}
+		else {
+			return false;
+		}
+		break;
+	case ActionType::diffusal:
+		switch (checkingPiece->getPieceType()) {
+		case PieceType::rook:
+			if (isOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
+				if (std::abs(checkingPiece->getPos().x - pos.x) == 2) {
+					if (pos.x > checkingPiece->getPos().x) {
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getUpLeftJump())) {
+							if (getUpLeftJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getUpLeftJump().x][getUpLeftJump().y]) {
+								return true;
+							}
+							return false;							
+						}
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getUpRightJump())) {
+							if (getUpRightJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getUpRightJump().x][getUpRightJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						return false;
+					}
+					if (pos.x < checkingPiece->getPos().x) {
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getDownLeftJump())) {
+							if (getDownLeftJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getDownLeftJump().x][getDownLeftJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getDownRightJump())) {
+							if (getDownRightJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getDownRightJump().x][getDownRightJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						return false;
+					}
+				}
+				if (std::abs(checkingPiece->getPos().x - pos.x) == 1) {
+					if (pos.x > checkingPiece->getPos().x) {
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getLeftUpJump())) {
+							if (getLeftUpJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getLeftUpJump().x][getLeftUpJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getRightUpJump())) {
+							if (getRightUpJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getRightUpJump().x][getRightUpJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						return false;
+					}
+					if (pos.x < checkingPiece->getPos().x) {
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getLeftDownJump())) {
+							if (getLeftDownJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getLeftDownJump().x][getLeftDownJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						if (isBetweenOnRow(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos(), getRightDownJump())) {
+							if (getRightDownJump() == checkingPiece->getPos() || !piece_ref.getMasterArray()[getRightDownJump().x][getRightDownJump().y]) {
+								return true;
+							}
+							return false;
+						}
+						return false;
+					}
+				}
+				return false;
+			}
+			if (isOnCol(checkingPiece->getPos(), piece_ref.getCheckedKing()->getPos())) {
 
+			}
+			break;
+		case PieceType::bishop:
+
+			break;
+		case PieceType::queen:
+
+			break;
+		}
+		break;
+	}
 }
 bool Knight::isValid() {
 	if (endPos == getUpRightJump()) {
